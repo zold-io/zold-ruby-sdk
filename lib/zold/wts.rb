@@ -78,7 +78,8 @@ class Zold::WTS
         Typhoeus::Request.get(
           'https://wts.zold.io/pull',
           headers: headers
-        )
+        ),
+        codes: [200, 302]
       )
     )
     @log.debug("PULL job #{job} started in #{Zold::Age.new(start)}")
@@ -129,7 +130,8 @@ class Zold::WTS
           'https://wts.zold.io/do-pay',
           headers: headers,
           body: { keygap: keygap, bnf: bnf, amount: amount, details: details }
-        )
+        ),
+        codes: [200, 302]
       )
     )
     @log.debug("PAY job #{job} started in #{Zold::Age.new(start)}")
@@ -151,7 +153,8 @@ class Zold::WTS
           'https://wts.zold.io/do-zld-to-btc',
           headers: headers,
           body: { keygap: keygap, btc: btc, amount: amount }
-        )
+        ),
+        codes: [200, 302]
       )
     )
     @log.debug("SELL job #{job} started in #{Zold::Age.new(start)}")
@@ -228,10 +231,10 @@ class Zold::WTS
     job
   end
 
-  def clean(http)
+  def clean(http, codes: [200])
     error = (http.headers || {})['X-Zold-Error']
     raise error unless error.nil?
-    unless [200, 302].include?(http.code)
+    unless codes.include?(http.code)
       @log.debug("HTTP response body: #{http.body}")
       raise "Unexpected response code #{http.code}"
     end
